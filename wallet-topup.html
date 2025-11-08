@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شحن الرصيد - السوق بلس</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .topup-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .amount-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 1rem 0;
+        }
+        .amount-option {
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        .amount-option:hover {
+            border-color: #ff6b35;
+            background: #fff5f0;
+        }
+        .amount-option.selected {
+            border-color: #ff6b35;
+            background: #ff6b35;
+            color: white;
+        }
+        .amount-option .amount {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        .amount-option .label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        .payment-methods {
+            display: grid;
+            gap: 10px;
+            margin: 1.5rem 0;
+        }
+        .payment-method {
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .payment-method:hover {
+            border-color: #ff6b35;
+            background: #fff5f0;
+        }
+        .payment-method.selected {
+            border-color: #ff6b35;
+            background: #fff5f0;
+        }
+        .payment-method-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: #f3f4f6;
+        }
+        .payment-method-info {
+            flex: 1;
+        }
+        .payment-method-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .payment-method-desc {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        .custom-amount-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        .wallet-balance-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .wallet-balance-display .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        .wallet-balance-display .balance {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>
+                    <span class="site-name-text">السوق بلس</span>
+                </h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">الرئيسية</a>
+                <a href="user-dashboard.html">لوحتي</a>
+                <a href="#" onclick="logout(event); return false;">تسجيل الخروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="topup-section" style="padding: 2rem 0; min-height: 70vh;">
+        <div class="container">
+            <div class="topup-container">
+                <h2 style="text-align: center; margin-bottom: 1.5rem;">شحن رصيد المحفظة</h2>
+                
+                <!-- Current Balance -->
+                <div class="wallet-balance-display">
+                    <div class="label">رصيدك الحالي</div>
+                    <div class="balance" id="currentBalance">0 د.أ</div>
+                </div>
+
+                <!-- Amount Selection -->
+                <div class="form-group">
+                    <label>اختر المبلغ</label>
+                    <div class="amount-options">
+                        <div class="amount-option" onclick="selectAmount(10)">
+                            <div class="amount">10</div>
+                            <div class="label">د.أ</div>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(25)">
+                            <div class="amount">25</div>
+                            <div class="label">د.أ</div>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(50)">
+                            <div class="amount">50</div>
+                            <div class="label">د.أ</div>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(100)">
+                            <div class="amount">100</div>
+                            <div class="label">د.أ</div>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(250)">
+                            <div class="amount">250</div>
+                            <div class="label">د.أ</div>
+                        </div>
+                        <div class="amount-option" onclick="selectAmount(500)">
+                            <div class="amount">500</div>
+                            <div class="label">د.أ</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <label>أو أدخل مبلغ مخصص</label>
+                        <input type="number" id="customAmount" class="custom-amount-input" 
+                               placeholder="أدخل المبلغ" min="1" step="0.01" onchange="selectCustomAmount()">
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="form-group">
+                    <label>اختر طريقة الدفع</label>
+                    <div class="payment-methods" id="paymentMethodsList">
+                        <!-- Payment methods will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button class="btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;" 
+                        onclick="processTopup()" id="topupBtn">
+                    شحن الرصيد
+                </button>
+
+                <!-- Messages -->
+                <div id="topupMessage" class="success-message" style="display:none; margin-top: 1rem;"></div>
+                <div id="topupError" class="error-message" style="display:none; margin-top: 1rem;"></div>
+            </div>
+        </div>
+    </section>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let selectedAmount = 0;
+        let selectedPaymentMethod = null;
+        let paymentMethods = [];
+
+        // Load wallet balance
+        async function loadWalletBalance() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const response = await fetch('/api/wallet/balance', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('currentBalance').textContent = 
+                        `${Number(data.balance).toLocaleString()} ${data.currency || 'د.أ'}`;
+                }
+            } catch (error) {
+                console.error('Error loading balance:', error);
+            }
+        }
+
+        // Load payment methods
+        async function loadPaymentMethods() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/wallet/payment-methods', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    paymentMethods = data.methods || [];
+                    displayPaymentMethods();
+                }
+            } catch (error) {
+                console.error('Error loading payment methods:', error);
+                document.getElementById('topupError').style.display = 'block';
+                document.getElementById('topupError').textContent = 'خطأ في تحميل طرق الدفع';
+            }
+        }
+
+        // Display payment methods
+        function displayPaymentMethods() {
+            const container = document.getElementById('paymentMethodsList');
+            if (paymentMethods.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 2rem;">لا توجد طرق دفع متاحة حالياً</p>';
+                return;
+            }
+
+            container.innerHTML = paymentMethods.map(method => {
+                const icon = method.iconUrl || getPaymentIcon(method.code);
+                return `
+                    <div class="payment-method" onclick="selectPaymentMethod('${method._id}')" data-method-id="${method._id}">
+                        <div class="payment-method-icon">${icon}</div>
+                        <div class="payment-method-info">
+                            <div class="payment-method-name">${method.nameAr || method.nameEn}</div>
+                            <div class="payment-method-desc">${getPaymentDescription(method.code)}</div>
+                        </div>
+                        <div style="font-size: 1.5rem;">✓</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Get payment icon
+        function getPaymentIcon(code) {
+            const icons = {
+                'stripe': '💳',
+                'paypal': '🅿️',
+                'manual': '💰',
+                'card': '💳'
+            };
+            return icons[code] || '💳';
+        }
+
+        // Get payment description
+        function getPaymentDescription(code) {
+            const descriptions = {
+                'stripe': 'دفع آمن بالبطاقة الائتمانية',
+                'paypal': 'دفع عبر PayPal',
+                'manual': 'دفع يدوي (تحويل بنكي)'
+            };
+            return descriptions[code] || 'طريقة دفع آمنة';
+        }
+
+        // Select amount
+        function selectAmount(amount) {
+            selectedAmount = amount;
+            document.querySelectorAll('.amount-option').forEach(opt => opt.classList.remove('selected'));
+            event.target.closest('.amount-option').classList.add('selected');
+            document.getElementById('customAmount').value = '';
+        }
+
+        // Select custom amount
+        function selectCustomAmount() {
+            const amount = parseFloat(document.getElementById('customAmount').value);
+            if (amount && amount > 0) {
+                selectedAmount = amount;
+                document.querySelectorAll('.amount-option').forEach(opt => opt.classList.remove('selected'));
+            }
+        }
+
+        // Select payment method
+        function selectPaymentMethod(methodId) {
+            selectedPaymentMethod = methodId;
+            document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+            document.querySelector(`[data-method-id="${methodId}"]`).classList.add('selected');
+        }
+
+        // Process topup
+        async function processTopup() {
+            if (!selectedAmount || selectedAmount <= 0) {
+                document.getElementById('topupError').style.display = 'block';
+                document.getElementById('topupError').textContent = 'يرجى اختيار المبلغ';
+                return;
+            }
+
+            if (!selectedPaymentMethod) {
+                document.getElementById('topupError').style.display = 'block';
+                document.getElementById('topupError').textContent = 'يرجى اختيار طريقة الدفع';
+                return;
+            }
+
+            const method = paymentMethods.find(m => m._id === selectedPaymentMethod);
+            if (!method) {
+                document.getElementById('topupError').style.display = 'block';
+                document.getElementById('topupError').textContent = 'طريقة الدفع غير صحيحة';
+                return;
+            }
+
+            try {
+                document.getElementById('topupBtn').disabled = true;
+                document.getElementById('topupBtn').textContent = 'جاري المعالجة...';
+                document.getElementById('topupError').style.display = 'none';
+                document.getElementById('topupMessage').style.display = 'none';
+
+                const token = localStorage.getItem('token');
+                const response = await fetch('/api/wallet/topup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        amount: selectedAmount,
+                        paymentMethodId: selectedPaymentMethod,
+                        gateway: method.code
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.gateway === 'manual') {
+                        // Manual payment - completed
+                        document.getElementById('topupMessage').style.display = 'block';
+                        document.getElementById('topupMessage').textContent = data.message || 'تم شحن الرصيد بنجاح!';
+                        loadWalletBalance();
+                        setTimeout(() => {
+                            window.location.href = 'user-dashboard.html';
+                        }, 2000);
+                    } else if (data.url) {
+                        // Redirect to payment gateway
+                        window.location.href = data.url;
+                    } else {
+                        document.getElementById('topupError').style.display = 'block';
+                        document.getElementById('topupError').textContent = 'خطأ في معالجة الدفع';
+                    }
+                } else {
+                    document.getElementById('topupError').style.display = 'block';
+                    document.getElementById('topupError').textContent = data.error || 'حدث خطأ';
+                }
+            } catch (error) {
+                console.error('Topup error:', error);
+                document.getElementById('topupError').style.display = 'block';
+                document.getElementById('topupError').textContent = 'حدث خطأ في الاتصال';
+            } finally {
+                document.getElementById('topupBtn').disabled = false;
+                document.getElementById('topupBtn').textContent = 'شحن الرصيد';
+            }
+        }
+
+        // Check for payment success callback
+        const urlParams = new URLSearchParams(window.location.search);
+        const paymentId = urlParams.get('payment_id');
+        const sessionId = urlParams.get('session_id');
+
+        if (paymentId) {
+            // Handle payment success
+            (async () => {
+                try {
+                    const token = localStorage.getItem('token');
+                    const response = await fetch(`/api/wallet/topup-success?payment_id=${paymentId}&session_id=${sessionId || ''}`, {
+                        headers: {
+                            'Authorization': 'Bearer ' + token
+                        }
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById('topupMessage').style.display = 'block';
+                        document.getElementById('topupMessage').textContent = data.message || 'تم شحن الرصيد بنجاح!';
+                        loadWalletBalance();
+                        setTimeout(() => {
+                            window.location.href = 'user-dashboard.html';
+                        }, 2000);
+                    }
+                } catch (error) {
+                    console.error('Payment verification error:', error);
+                }
+            })();
+        }
+
+        // Initialize
+        checkAuthStatus();
+        loadWalletBalance();
+        loadPaymentMethods();
+    </script>
+</body>
+</html>
+

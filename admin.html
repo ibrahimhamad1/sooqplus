@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - السوق المفتوح</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>
+                    لوحة التحكم -
+                    <span class="site-name-text">السوق بلس</span>
+                    <img class="verified-badge" alt="موثّق" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'><path d='M22 12l-2.122 2.829.283 3.535-3.464.707L14 22l-2.829-2.122L7.636 20.16l-.707-3.464L4 14l2.122-2.829-.283-3.535 3.464-.707L10 2l2.829 2.122 3.535-.283.707 3.464L20 10l-2.122 2.829z' fill='%2300c853'/><path d='M10.5 13.5l-2-2 1.414-1.414L10.5 10.672l3.586-3.586L15.5 8.5 10.5 13.5z' fill='%23ffffff'/></svg>" />
+                </h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">الرئيسية</a>
+                <a href="admin.html" class="active">لوحة التحكم</a>
+                <a href="#" onclick="logout(event); return false;">تسجيل الخروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Dashboard -->
+    <section class="admin-dashboard">
+        <div class="container">
+            <div class="admin-header">
+                <h2>لوحة التحكم الإدارية</h2>
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <h3 id="totalAds">0</h3>
+                        <p>إجمالي الإعلانات</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalUsers">0</h3>
+                        <p>إجمالي المستخدمين</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="pendingAds">0</h3>
+                        <p>إعلانات قيد المراجعة</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="activeAds">0</h3>
+                        <p>إعلانات نشطة</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Permissions Info (for employees only) -->
+            <div id="employeePermissionsInfo" class="employee-permissions-info" style="display:none;">
+                <h3>صلاحياتي</h3>
+                <div id="employeePermissionsList" class="permissions-list">
+                    <!-- Permissions will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" id="analyticsTabBtn" onclick="showAdminTab('analytics', this)">تحليلات الموقع</button>
+                <button class="admin-tab-btn" id="adsTabBtn" onclick="showAdminTab('ads', this)">إدارة الإعلانات</button>
+                <button class="admin-tab-btn" id="usersTabBtn" onclick="showAdminTab('users', this)">إدارة المستخدمين</button>
+                <button class="admin-tab-btn" id="categoriesTabBtn" onclick="showAdminTab('categories', this)">إدارة الفئات</button>
+                <button class="admin-tab-btn" id="countriesTabBtn" onclick="showAdminTab('countries', this)">إدارة الدول</button>
+                <button class="admin-tab-btn" id="paymentsTabBtn" onclick="showAdminTab('payments', this)">إدارة طرق الدفع</button>
+                <button class="admin-tab-btn" id="walletsTabBtn" onclick="showAdminTab('wallets', this)">المحافظ</button>
+                <button class="admin-tab-btn" id="verificationsTabBtn" onclick="showAdminTab('verifications', this)">توثيق المستخدمين</button>
+                <button class="admin-tab-btn" id="verificationPlansTabBtn" onclick="showAdminTab('verificationPlans', this)">خطط التوثيق</button>
+                <button class="admin-tab-btn" id="reportsTabBtn" onclick="showAdminTab('reports', this)">التقارير</button>
+                <button class="admin-tab-btn" id="promotionsTabBtn" onclick="showAdminTab('promotions', this)">الترويجات</button>
+                <button class="admin-tab-btn" id="promotionPlansTabBtn" onclick="showAdminTab('promotionPlans', this)">خطط الترويج</button>
+                <button class="admin-tab-btn" id="iconsTabBtn" onclick="showAdminTab('icons', this)">إدارة الأيقونات</button>
+                <button class="admin-tab-btn" id="settingsTabBtn" onclick="showAdminTab('settings', this)">الإعدادات</button>
+                <button class="admin-tab-btn" id="employeesTabBtn" onclick="showAdminTab('employees', this)">إدارة الموظفين</button>
+                <button class="admin-tab-btn" id="customCodeTabBtn" onclick="showAdminTab('customCode', this)">أكواد مخصصة</button>
+                <button class="admin-tab-btn" id="notificationsTabBtn" onclick="showAdminTab('notifications', this)">الإشعارات</button>
+                <button class="admin-tab-btn" id="monetizationTabBtn" onclick="showAdminTab('monetization', this)">الربح من الإعلانات</button>
+                <button class="admin-tab-btn" id="adLimitsTabBtn" onclick="showAdminTab('adLimits', this)">حدود الإعلانات</button>
+                <button class="admin-tab-btn" id="storiesTabBtn" onclick="showAdminTab('stories', this)">إدارة الستوري</button>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analyticsTab" class="admin-tab-content active">
+                <div class="analytics-section">
+                    <h3>تحليلات وإحصائيات الموقع</h3>
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h4>عدد الزوار</h4>
+                            <div class="analytics-value" id="totalVisitors">0</div>
+                            <p class="analytics-label">إجمالي الزيارات</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>زوار اليوم</h4>
+                            <div class="analytics-value" id="todayVisitors">0</div>
+                            <p class="analytics-label">زيارات اليوم</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>زوار هذا الأسبوع</h4>
+                            <div class="analytics-value" id="weekVisitors">0</div>
+                            <p class="analytics-label">زيارات هذا الأسبوع</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>زوار هذا الشهر</h4>
+                            <div class="analytics-value" id="monthVisitors">0</div>
+                            <p class="analytics-label">زيارات هذا الشهر</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>إعلانات مشاهدة</h4>
+                            <div class="analytics-value" id="totalAdViews">0</div>
+                            <p class="analytics-label">إجمالي مشاهدات الإعلانات</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>معدل النقر</h4>
+                            <div class="analytics-value" id="clickRate">0%</div>
+                            <p class="analytics-label">نسبة النقر على الإعلانات</p>
+                        </div>
+                    </div>
+                    <div class="analytics-charts">
+                        <div class="chart-section">
+                            <h4>إحصائيات الزوار (آخر 7 أيام)</h4>
+                            <div id="visitorsChart" class="chart-container">
+                                <!-- Chart will be generated here -->
+                            </div>
+                        </div>
+                        <div class="chart-section">
+                            <h4>إحصائيات الإعلانات حسب الفئة</h4>
+                            <div id="categoryChart" class="chart-container">
+                                <!-- Chart will be generated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ads Management Tab -->
+            <div id="adsTab" class="admin-tab-content">
+                <div class="admin-actions">
+                    <input type="text" id="searchAdsAdmin" placeholder="بحث في الإعلانات..." onkeyup="searchAdsAdmin()">
+                    <select id="filterAdsStatus" onchange="filterAdsAdmin()">
+                        <option value="all">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="pending">قيد المراجعة</option>
+                        <option value="rejected">مرفوض</option>
+                    </select>
+                    <select id="filterAdsCategory" onchange="filterAdsAdmin()">
+                        <option value="all">جميع الفئات</option>
+                        <option value="cars">سيارات</option>
+                        <option value="electronics">إلكترونيات</option>
+                        <option value="real-estate">عقارات</option>
+                        <option value="jobs">وظائف</option>
+                        <option value="services">خدمات</option>
+                        <option value="fashion">أزياء</option>
+                        <option value="pets">حيوانات أليفة</option>
+                        <option value="furniture">أثاث</option>
+                    </select>
+                </div>
+                <div id="adminAdsList" class="admin-list">
+                    <!-- Ads will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Users Management Tab -->
+            <div id="usersTab" class="admin-tab-content">
+                <div class="admin-actions">
+                    <input type="text" id="searchUsersAdmin" placeholder="بحث في المستخدمين..." onkeyup="searchUsersAdmin()">
+                    <select id="filterUsersStatus" onchange="filterUsersAdmin()">
+                        <option value="all">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="suspended">معطل</option>
+                    </select>
+                </div>
+                <div id="adminUsersList" class="admin-list">
+                    <!-- Users will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Categories Management Tab -->
+            <div id="categoriesTab" class="admin-tab-content">
+                <div class="admin-actions">
+                    <button class="btn-primary" onclick="showAddCategoryModal()">إضافة فئة جديدة</button>
+                </div>
+                <div id="adminCategoriesList" class="admin-list">
+                    <!-- Categories will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Countries Management Tab -->
+            <div id="countriesTab" class="admin-tab-content">
+                <div class="admin-actions">
+                    <button class="btn-primary" onclick="showAddCountryModal()">إضافة دولة جديدة</button>
+                </div>
+                <div id="adminCountriesList" class="admin-list">
+                    <!-- Countries will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Payment Methods Management Tab -->
+            <div id="paymentsTab" class="admin-tab-content">
+                <div class="admin-actions">
+                    <button class="btn-primary" onclick="showAddPaymentMethodModal()">إضافة طريقة دفع جديدة</button>
+                </div>
+                <div id="adminPaymentMethodsList" class="admin-list">
+                    <!-- Payment methods will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Verifications Tab -->
+            <div id="verificationsTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>طلبات توثيق المستخدمين</h3>
+                    <div class="admin-actions">
+                        <select id="filterVerificationsStatus" onchange="loadAdminVerifications()">
+                            <option value="all">كل الحالات</option>
+                            <option value="pending">قيد المراجعة</option>
+                            <option value="approved">مقبول</option>
+                            <option value="rejected">مرفوض</option>
+                        </select>
+                    </div>
+                    <div id="adminVerificationsList" class="admin-list">
+                        <!-- Verification requests will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallets Tab -->
+            <div id="walletsTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>إدارة محافظ المستخدمين</h3>
+                    <div class="admin-actions" style="gap:8px; display:flex; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="searchWalletUsers" placeholder="بحث بالاسم/الهاتف/البريد..." onkeyup="loadAdminWallets()">
+                        <input type="number" id="defaultCreditAmount" placeholder="مبلغ افتراضي (د.أ)" style="width:180px;">
+                    </div>
+                    <div id="adminWalletsList" class="admin-list"></div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reportsTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>تقارير الإعلانات</h3>
+                    <div class="report-filters">
+                        <label>من تاريخ:</label>
+                        <input type="date" id="reportDateFrom">
+                        <label>إلى تاريخ:</label>
+                        <input type="date" id="reportDateTo">
+                        <button class="btn-primary" onclick="generateReport()">إنشاء تقرير</button>
+                    </div>
+                    <div id="reportResults" class="report-results">
+                        <!-- Report results will be shown here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promotions Tab -->
+            <div id="promotionsTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>طلبات الترويج</h3>
+                    <div id="adminPromotionsList" class="admin-list">
+                        <!-- Promotions will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Plans Tab -->
+            <div id="verificationPlansTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>إدارة خطط توثيق المستخدم</h3>
+                    <div class="admin-actions">
+                        <button class="btn-primary" onclick="showAddVerificationPlanModal()">إضافة خطة جديدة</button>
+                    </div>
+                    <div id="adminVerificationPlansList" class="admin-list">
+                        <!-- Verification plans will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promotion Plans Tab -->
+            <div id="promotionPlansTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>إدارة خطط الترويج</h3>
+                    <div class="admin-actions">
+                        <button class="btn-primary" onclick="showAddPromotionPlanModal()">إضافة خطة جديدة</button>
+                    </div>
+                    <div id="adminPromotionPlansList" class="admin-list">
+                        <!-- Promotion plans will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Icons Management Tab -->
+            <div id="iconsTab" class="admin-tab-content">
+                <div class="settings-section">
+                    <h3>إدارة الأيقونات - استبدال الأيقونات بصور</h3>
+                    <p style="margin-bottom: 1.5rem; color: #666;">يمكنك رفع صور بدلاً من الأيقونات (Emoji) في الموقع بالكامل. إذا لم ترفع صورة، سيتم استخدام الأيقونة الافتراضية.</p>
+                    
+                    <div class="form-group">
+                        <label>أيقونة الكاميرا (زر "أضف إعلان") - 📷</label>
+                        <input type="file" id="iconCameraFile" accept="image/*">
+                        <small>الصورة الافتراضية: 📷</small>
+                        <input type="text" id="iconCameraUrl" placeholder="https://example.com/camera.png" style="margin-top: 0.5rem;">
+                        <div id="iconCameraPreview" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>أيقونة الرسائل - 💬</label>
+                        <input type="file" id="iconMessagesFile" accept="image/*">
+                        <small>الصورة الافتراضية: 💬</small>
+                        <input type="text" id="iconMessagesUrl" placeholder="https://example.com/messages.png" style="margin-top: 0.5rem;">
+                        <div id="iconMessagesPreview" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>أيقونة الإشعارات - 🔔</label>
+                        <input type="file" id="iconNotificationsFile" accept="image/*">
+                        <small>الصورة الافتراضية: 🔔</small>
+                        <input type="text" id="iconNotificationsUrl" placeholder="https://example.com/notifications.png" style="margin-top: 0.5rem;">
+                        <div id="iconNotificationsPreview" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>أيقونة المحفوظة - 💾</label>
+                        <input type="file" id="iconSavedFile" accept="image/*">
+                        <small>الصورة الافتراضية: 💾</small>
+                        <input type="text" id="iconSavedUrl" placeholder="https://example.com/saved.png" style="margin-top: 0.5rem;">
+                        <div id="iconSavedPreview" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>أيقونة المفضلة - ⭐</label>
+                        <input type="file" id="iconFavoritesFile" accept="image/*">
+                        <small>الصورة الافتراضية: ⭐</small>
+                        <input type="text" id="iconFavoritesUrl" placeholder="https://example.com/favorites.png" style="margin-top: 0.5rem;">
+                        <div id="iconFavoritesPreview" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>أيقونة الملفات - 📄</label>
+                        <input type="file" id="iconFileFile" accept="image/*">
+                        <small>الصورة الافتراضية: 📄</small>
+                        <input type="text" id="iconFileUrl" placeholder="https://example.com/file.png" style="margin-top: 0.5rem;">
+                        <div id="iconFilePreview" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>أيقونة المستندات - 📝</label>
+                        <input type="file" id="iconDocumentFile" accept="image/*">
+                        <small>الصورة الافتراضية: 📝</small>
+                        <input type="text" id="iconDocumentUrl" placeholder="https://example.com/document.png" style="margin-top: 0.5rem;">
+                        <div id="iconDocumentPreview" style="margin-top: 0.5rem;"></div>
+                    </div>
+
+                    <button class="btn-primary" onclick="saveIcons()">حفظ الأيقونات</button>
+                    <button class="btn-secondary" onclick="resetIcons()" style="margin-right: 10px;">إعادة تعيين للافتراضي</button>
+                    <div id="iconsMessage" class="success-message" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Employees Management Tab -->
+            <div id="employeesTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>إدارة الموظفين</h3>
+                    <div class="admin-actions">
+                        <button class="btn-primary" onclick="showAddEmployeeModal()">إضافة موظف جديد</button>
+                        <input type="text" id="searchEmployeesAdmin" placeholder="بحث في الموظفين..." onkeyup="searchEmployeesAdmin()">
+                        <select id="filterEmployeesStatus" onchange="filterEmployeesAdmin()">
+                            <option value="all">جميع الحالات</option>
+                            <option value="active">نشط</option>
+                            <option value="suspended">معطل</option>
+                        </select>
+                    </div>
+                    <div id="adminEmployeesList" class="admin-list">
+                        <!-- Employees will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="admin-tab-content">
+                <div class="settings-section">
+                    <h3>إعدادات الموقع</h3>
+                    <div class="form-group">
+                        <label>اسم الموقع</label>
+                        <input type="text" id="siteName" value="السوق المفتوح">
+                    </div>
+                    <div class="form-group">
+                        <label>البريد الإلكتروني للدعم</label>
+                        <input type="email" id="supportEmail" value="support@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم هاتف الدعم</label>
+                        <input type="tel" id="supportPhone" value="1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="requireApproval"> يتطلب موافقة إدارية على الإعلانات الجديدة
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="allowRegistration"> السماح بالتسجيل للمستخدمين الجدد
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>لون الموقع الرئيسي</label>
+                        <input type="color" id="siteColor" value="#ff6b35">
+                    </div>
+                    <div class="form-group">
+                        <label>لون خط الموقع</label>
+                        <input type="color" id="siteTextColor" value="#222222">
+                    </div>
+                    <div class="form-group">
+                        <label>صورة الخلفية الرئيسية (بدلاً من اللون)</label>
+                        <input type="file" id="siteBgFile" accept="image/*">
+                        <small>يمكنك اختيار صورة من جهازك لتكون خلفية القسم العلوي.</small>
+                        <input type="text" id="siteBgUrl" placeholder="https://example.com/bg.jpg" style="margin-top: 0.5rem;">
+                    </div>
+                    <div class="form-group">
+                        <label>خلفية الموقع (فيديو)</label>
+                        <input type="file" id="siteBgVideoFile" accept="video/*">
+                        <small>ارفع فيديو كخلفية للموقع (سيعمل بدون صوت وبشكل متكرر).</small>
+                        <input type="text" id="siteBgVideoUrl" placeholder="https://example.com/background.mp4" style="margin-top: 0.5rem;">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="enableAnimatedBackground" checked> تفعيل خلفية متحركة للموقع
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>لون الخلفية المتحركة (كحلي)</label>
+                        <input type="color" id="siteBgColor" value="#001f3f">
+                    </div>
+                    <div class="form-group">
+                        <label>شعار الموقع (رابط URL)</label>
+                        <input type="text" id="siteLogo" placeholder="https://example.com/logo.png">
+                    </div>
+                    <div class="form-group">
+                        <label>صورة علامة التوثيق</label>
+                        <input type="file" id="badgeFile" accept="image/*">
+                        <small>اختر صورة من جهازك؛ إذا لم تُحدِّد صورة سيتم استخدام الرابط أدناه (اختياري)</small>
+                        <input type="text" id="badgeUrl" placeholder="https://example.com/verified.png" style="margin-top: 0.5rem;">
+                    </div>
+                    <div class="form-group">
+                        <label>بنر الموقع (صورة أو فيديو)</label>
+                        <input type="file" id="bannerFile" accept="image/*,video/*">
+                        <small>يمكنك رفع صورة/فيديو للبنر أو وضع رابط مباشر (jpg, png, mp4, webm)</small>
+                        <input type="text" id="bannerUrl" placeholder="https://example.com/banner.mp4 أو https://example.com/banner.jpg" style="margin-top: 0.5rem;">
+                    </div>
+                    <div class="form-group">
+                        <label>بنر السلايدر (صور وفيديوهات قابلة للتبديل)</label>
+                        <input type="file" id="sliderFiles" accept="image/*,video/*" multiple>
+                        <div style="margin-top:.5rem; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <input type="text" id="sliderUrlInput" placeholder="أدخل رابط صورة/فيديو ثم اضغط إضافة" style="flex:1; min-width:260px;">
+                            <button type="button" class="btn-primary" style="width:auto;" onclick="addSliderUrl()">إضافة</button>
+                        </div>
+                        <small>يمكنك رفع صور أو فيديوهات دفعة واحدة أو إضافة روابط مباشرة (jpg, png, mp4, webm). لترتيب العناصر استخدم الأسهم بجانب كل عنصر.</small>
+                        <div id="sliderList" class="admin-list" style="margin-top:.75rem;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>وصف الموقع</label>
+                        <textarea id="siteDescription" rows="3" placeholder="وصف الموقع..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>تفعيل الميزات</label>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:.5rem;">
+                            <label><input type="checkbox" id="enableMessages"> الرسائل (دردشة)</label>
+                            <label><input type="checkbox" id="enableNotifications"> الإشعارات</label>
+                            <label><input type="checkbox" id="enableSavedAds"> الإعلانات المحفوظة</label>
+                            <label><input type="checkbox" id="enableFavorites"> المفضلة</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>الخطوط (رفع مجموعة ملفات)</label>
+                        <input type="file" id="siteFontFiles" accept=".ttf,.otf,.woff,.woff2" multiple>
+                        <small>يمكنك اختيار عدة ملفات خطوط دفعة واحدة (.ttf, .otf, .woff, .woff2)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>رفع كل خط على حدة</label>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+                            <div>
+                                <small>عادي (Regular)</small>
+                                <input type="file" id="fontRegularFile" accept=".ttf,.otf,.woff,.woff2">
+                            </div>
+                            <div>
+                                <small>متوسط (Medium)</small>
+                                <input type="file" id="fontMediumFile" accept=".ttf,.otf,.woff,.woff2">
+                            </div>
+                            <div>
+                                <small>عريض (Bold)</small>
+                                <input type="file" id="fontBoldFile" accept=".ttf,.otf,.woff,.woff2">
+                            </div>
+                        </div>
+                        <small>سيتم تطبيق الخطوط على كامل الموقع بعد الحفظ</small>
+                    </div>
+                    <div class="form-group">
+                        <label>عدد الإعلانات لكل صفحة</label>
+                        <input type="number" id="adsPerPage" value="12" min="6" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label>صور طرق الدفع (في الفوتر)</label>
+                        <input type="file" id="paymentImagesFiles" accept="image/*" multiple>
+                        <small>يمكنك اختيار عدة صور لطرق الدفع (سيتم عرضها في أسفل الموقع)</small>
+                        <div style="margin-top: 0.5rem;">
+                            <input type="text" id="paymentImageUrlInput" placeholder="أدخل رابط صورة طريقة دفع" style="width: 70%; display: inline-block;">
+                            <button type="button" class="btn-primary" onclick="addPaymentImageUrl()" style="width: auto; margin-right: 10px;">إضافة رابط</button>
+                        </div>
+                        <div id="paymentImagesList" style="margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">
+                            <!-- Payment images will be shown here -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e0e0e0;">
+                        <h3 style="margin-bottom: 1rem;">شريط الترحيب</h3>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enableWelcomeBar" checked> تفعيل شريط الترحيب
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>نص الشريط</label>
+                            <input type="text" id="welcomeBarTextInput" value="أهلاً وسهلاً في السوق بلس" placeholder="أهلاً وسهلاً في السوق بلس">
+                            <small>النص الذي سيظهر في شريط الترحيب</small>
+                        </div>
+                        <div class="form-group">
+                            <label>لون خلفية الشريط</label>
+                            <input type="color" id="welcomeBarColor" value="#667eea">
+                            <small>اختر لون خلفية الشريط</small>
+                        </div>
+                        <div class="form-group">
+                            <label>لون النص</label>
+                            <input type="color" id="welcomeBarTextColor" value="#ffffff">
+                            <small>اختر لون نص الشريط</small>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="welcomeBarUseImage"> استخدام صورة بدلاً من اللون
+                            </label>
+                        </div>
+                        <div class="form-group" id="welcomeBarImageGroup" style="display:none;">
+                            <label>صورة الشريط</label>
+                            <input type="file" id="welcomeBarImageFile" accept="image/*">
+                            <small>يمكنك رفع صورة لتكون خلفية الشريط</small>
+                            <input type="text" id="welcomeBarImageUrl" placeholder="https://example.com/welcome-banner.jpg" style="margin-top: 0.5rem;">
+                            <div id="welcomeBarImagePreview" style="margin-top: 0.5rem; max-width: 100%;">
+                                <!-- Image preview will be shown here -->
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>نمط الشريط</label>
+                            <select id="welcomeBarStyle">
+                                <option value="gradient">متدرج (Gradient)</option>
+                                <option value="solid">لون واحد</option>
+                                <option value="animated">متحرك</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>موضع الشريط</label>
+                            <select id="welcomeBarPosition">
+                                <option value="top">أعلى الصفحة</option>
+                                <option value="below-nav">أسفل القائمة</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+                    <div id="settingsMessage" class="success-message" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Custom Code Tab -->
+            <div id="customCodeTab" class="admin-tab-content">
+                <div class="settings-section">
+                    <h3>إضافة أكواد مخصصة (HTML/CSS/JS)</h3>
+                    <p style="margin-bottom: 1.5rem; color: #666;">يمكنك إضافة أكواد HTML و CSS و JavaScript مخصصة للموقع بالكامل. سيتم تطبيقها على جميع الصفحات.</p>
+                    
+                    <div class="form-group">
+                        <label>كود HTML (سيتم إضافته في &lt;head&gt;)</label>
+                        <textarea id="customHTMLCode" rows="8" placeholder="&lt;meta name='description' content='...'&gt;&#10;&lt;link rel='stylesheet' href='...'&gt;"></textarea>
+                        <small>أكواد HTML التي ستضاف في قسم &lt;head&gt; من الصفحة</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>كود CSS (سيتم إضافته في &lt;style&gt;)</label>
+                        <textarea id="customCSSCode" rows="10" placeholder=".my-custom-class {&#10;  color: red;&#10;  font-size: 16px;&#10;}"></textarea>
+                        <small>أكواد CSS مخصصة للموقع</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>كود JavaScript (سيتم إضافته قبل &lt;/body&gt;)</label>
+                        <textarea id="customJSCode" rows="10" placeholder="console.log('Custom code loaded');&#10;document.addEventListener('DOMContentLoaded', function() {&#10;  // Your code here&#10;});"></textarea>
+                        <small>أكواد JavaScript التي ستضاف في نهاية الصفحة</small>
+                    </div>
+
+                    <button class="btn-primary" onclick="saveCustomCode()">حفظ الأكواد</button>
+                    <button class="btn-secondary" onclick="clearCustomCode()" style="margin-right: 10px;">مسح الأكواد</button>
+                    <div id="customCodeMessage" class="success-message" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Notifications Tab -->
+            <div id="notificationsTab" class="admin-tab-content">
+                <div class="settings-section">
+                    <h3>إرسال إشعارات للموقع</h3>
+                    <p style="margin-bottom: 1.5rem; color: #666;">يمكنك إرسال إشعارات احترافية لجميع مستخدمي الموقع مع إمكانية تحديد موعد انتهاء.</p>
+                    
+                    <div class="form-group">
+                        <label>نص الإشعار</label>
+                        <textarea id="notificationText" rows="3" placeholder="أدخل نص الإشعار هنا..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>نوع الإشعار</label>
+                        <select id="notificationType">
+                            <option value="info">معلوماتي</option>
+                            <option value="success">نجاح</option>
+                            <option value="warning">تحذير</option>
+                            <option value="error">خطأ</option>
+                            <option value="promotion">ترويج</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>موضع الإشعار</label>
+                        <select id="notificationPosition">
+                            <option value="top-right">أعلى اليمين</option>
+                            <option value="top-left">أعلى اليسار</option>
+                            <option value="top-center">أعلى الوسط</option>
+                            <option value="bottom-right">أسفل اليمين</option>
+                            <option value="bottom-left">أسفل اليسار</option>
+                            <option value="bottom-center">أسفل الوسط</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notificationHasTimer"> إضافة موقت للإشعار
+                        </label>
+                    </div>
+
+                    <div class="form-group" id="notificationTimerGroup" style="display:none;">
+                        <label>تاريخ ووقت انتهاء الإشعار</label>
+                        <input type="datetime-local" id="notificationExpiry">
+                        <small>سيتم إزالة الإشعار تلقائياً عند انتهاء الوقت</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>رابط (اختياري)</label>
+                        <input type="url" id="notificationLink" placeholder="https://example.com">
+                        <small>إذا أضفت رابط، سيصبح الإشعار قابلاً للنقر</small>
+                    </div>
+
+                    <button class="btn-primary" onclick="sendNotification()">إرسال الإشعار</button>
+                    <div id="notificationMessage" class="success-message" style="display:none;"></div>
+
+                    <div style="margin-top: 2rem;">
+                        <h4>الإشعارات النشطة</h4>
+                        <div id="activeNotificationsList" class="admin-list">
+                            <!-- Active notifications will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monetization Tab -->
+            <div id="monetizationTab" class="admin-tab-content">
+                <div class="settings-section">
+                    <h3>الربح من الإعلانات</h3>
+                    <p style="margin-bottom: 1.5rem; color: #666;">إدارة الإعلانات المدفوعة والربح من الموقع</p>
+                    
+                    <div class="analytics-grid" style="margin-bottom: 2rem;">
+                        <div class="analytics-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <h4>إجمالي الربح</h4>
+                            <div class="analytics-value" id="totalProfit" style="color: white;">0 د.ع</div>
+                            <p class="analytics-label" style="color: rgba(255,255,255,0.9);">من جميع المدفوعات</p>
+                        </div>
+                        <div class="analytics-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                            <h4>الربح من الترويج</h4>
+                            <div class="analytics-value" id="promotionProfit" style="color: white;">0 د.ع</div>
+                            <p class="analytics-label" style="color: rgba(255,255,255,0.9);">من ترويج الإعلانات</p>
+                        </div>
+                        <div class="analytics-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+                            <h4>الربح من التوثيق</h4>
+                            <div class="analytics-value" id="verificationProfit" style="color: white;">0 د.ع</div>
+                            <p class="analytics-label" style="color: rgba(255,255,255,0.9);">من توثيق المستخدمين</p>
+                        </div>
+                        <div class="analytics-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white;">
+                            <h4>إجمالي المدفوعات</h4>
+                            <div class="analytics-value" id="totalPayments" style="color: white;">0</div>
+                            <p class="analytics-label" style="color: rgba(255,255,255,0.9);">عدد المعاملات المدفوعة</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>إعلانات مشاهدة</h4>
+                            <div class="analytics-value" id="totalAdViewsCount">0</div>
+                            <p class="analytics-label">إجمالي المشاهدات</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>إعلانات مفضلة</h4>
+                            <div class="analytics-value" id="totalFavoriteAds">0</div>
+                            <p class="analytics-label">إجمالي الإعلانات المفضلة</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>إعلانات مروجة</h4>
+                            <div class="analytics-value" id="totalPromotedAds">0</div>
+                            <p class="analytics-label">إعلانات مروجة حالياً</p>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>مستخدمون موثقون</h4>
+                            <div class="analytics-value" id="totalVerifiedUsers">0</div>
+                            <p class="analytics-label">مستخدمون موثقون حالياً</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="enableAdViews" checked> تفعيل تتبع مشاهدات الإعلانات
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="enableFavoriteAds" checked> تفعيل الإعلانات المفضلة
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="enableAdMonetization" checked> تفعيل الربح من الإعلانات
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>سعر الإعلان المميز (د.ع)</label>
+                        <input type="number" id="premiumAdPrice" step="0.01" value="5.00" min="0">
+                        <small>السعر الذي يدفعه المستخدم لإعلان مميز</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>نسبة الربح من الإعلانات المدفوعة (%)</label>
+                        <input type="number" id="profitPercentage" value="100" min="0" max="100">
+                        <small>النسبة المئوية من سعر الإعلان التي تذهب كربح</small>
+                    </div>
+
+                    <button class="btn-primary" onclick="saveMonetizationSettings()">حفظ الإعدادات</button>
+                    <div id="monetizationMessage" class="success-message" style="display:none;"></div>
+
+                    <div style="margin-top: 2rem;">
+                        <h4>سجل المدفوعات</h4>
+                        <div id="paymentsHistoryList" class="admin-list">
+                            <!-- Payment history will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ad Limits Tab -->
+            <div id="adLimitsTab" class="admin-tab-content">
+                <div class="settings-section">
+                    <h3>حدود الإعلانات للمستخدمين</h3>
+                    <p style="margin-bottom: 1.5rem; color: #666;">تحديد عدد الإعلانات المجانية لكل مستخدم</p>
+                    
+                    <div class="form-group">
+                        <label>عدد الإعلانات المجانية لكل مستخدم</label>
+                        <input type="number" id="freeAdsLimit" value="5" min="0" step="1">
+                        <small>عدد الإعلانات التي يمكن للمستخدم إضافتها مجاناً</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="requirePromotionAfterLimit" checked> طلب الترويج بعد تجاوز الحد
+                        </label>
+                        <small>عند تجاوز المستخدم للحد المجاني، سيُطلب منه ترويج الإعلان</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>رسالة عند تجاوز الحد</label>
+                        <textarea id="limitExceededMessage" rows="3">لقد وصلت إلى الحد الأقصى من الإعلانات المجانية. يرجى ترقية إعلانك للاستمرار.</textarea>
+                    </div>
+
+                    <button class="btn-primary" onclick="saveAdLimitsSettings()">حفظ الإعدادات</button>
+                    <div id="adLimitsMessage" class="success-message" style="display:none;"></div>
+
+                    <div style="margin-top: 2rem;">
+                        <h4>إحصائيات الإعلانات حسب المستخدم</h4>
+                        <div id="userAdsStatsList" class="admin-list">
+                            <!-- User ads statistics will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stories Management Tab -->
+            <div id="storiesTab" class="admin-tab-content">
+                <div class="reports-section">
+                    <h3>إدارة الستوري</h3>
+                    <div class="admin-actions">
+                        <input type="text" id="searchStoriesAdmin" placeholder="بحث في الستوري..." onkeyup="searchStoriesAdmin()">
+                        <select id="filterStoriesStatus" onchange="filterStoriesAdmin()">
+                            <option value="all">جميع الحالات</option>
+                            <option value="active">نشط</option>
+                            <option value="pending">قيد المراجعة</option>
+                            <option value="rejected">مرفوض</option>
+                            <option value="expired">منتهي</option>
+                        </select>
+                        <select id="filterStoriesType" onchange="filterStoriesAdmin()">
+                            <option value="all">جميع الأنواع</option>
+                            <option value="image">صورة</option>
+                            <option value="video">فيديو</option>
+                        </select>
+                    </div>
+                    <div id="adminStoriesList" class="admin-list">
+                        <!-- Stories will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal for Edit Ad -->
+    <div id="editAdModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editAdModal')">&times;</span>
+            <h3>تعديل الإعلان</h3>
+            <form id="editAdForm" onsubmit="handleEditAd(event)">
+                <input type="hidden" id="editAdId">
+                <div class="form-group">
+                    <label>العنوان</label>
+                    <input type="text" id="editAdTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>الفئة</label>
+                    <select id="editAdCategory" required></select>
+                </div>
+                <div class="form-group">
+                    <label>السعر</label>
+                    <input type="number" id="editAdPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>الموقع</label>
+                    <input type="text" id="editAdLocation" required>
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea id="editAdDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select id="editAdStatus" required>
+                        <option value="active">نشط</option>
+                        <option value="pending">قيد المراجعة</option>
+                        <option value="rejected">مرفوض</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">حفظ التغييرات</button>
+            </form>
+        </div>
+    </div>
+
+            <!-- Modal for Add Category -->
+            <div id="addCategoryModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('addCategoryModal')">&times;</span>
+                    <h3>إضافة فئة جديدة</h3>
+                    <form id="addCategoryForm" onsubmit="handleAddCategory(event)">
+                        <input type="hidden" id="editCategoryId">
+                        <div class="form-group">
+                            <label>اسم الفئة (عربي)</label>
+                            <input type="text" id="categoryNameAr" required>
+                        </div>
+                        <div class="form-group">
+                            <label>اسم الفئة (إنجليزي - للكود)</label>
+                            <input type="text" id="categoryNameEn" required>
+                        </div>
+                        <div class="form-group">
+                            <label>أيقونة الفئة</label>
+                            <input type="text" id="categoryIcon" placeholder="🚗 📱 🏠" maxlength="2">
+                            <small>يمكنك استخدام أي Emoji أو رفع صورة بدلاً منها</small>
+                        </div>
+                        <div class="form-group">
+                            <label>صورة الأيقونة (اختياري)</label>
+                            <input type="file" id="categoryIconFile" accept="image/*">
+                            <div style="margin-top:8px;">
+                                <img id="categoryIconPreview" alt="معاينة الأيقونة" style="display:none; width:48px; height:48px; object-fit:contain; border-radius:8px; background:#f5f5f5;" />
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">إضافة الفئة</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal for Add Subcategory -->
+            <div id="addSubcategoryModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('addSubcategoryModal')">&times;</span>
+                    <h3>إضافة قسم فرعي</h3>
+                    <form id="addSubcategoryForm" onsubmit="handleAddSubcategory(event)">
+                        <input type="hidden" id="subcategoryMainCategoryId">
+                        <div class="form-group">
+                            <label>اسم القسم الفرعي (عربي)</label>
+                            <input type="text" id="subcategoryNameAr" required>
+                        </div>
+                        <div class="form-group">
+                            <label>اسم القسم الفرعي (إنجليزي - للكود)</label>
+                            <input type="text" id="subcategoryNameEn" required>
+                        </div>
+                        <button type="submit" class="btn-primary">إضافة القسم الفرعي</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal for Add/Edit Country -->
+            <div id="addCountryModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('addCountryModal')">&times;</span>
+                    <h3>إضافة دولة جديدة</h3>
+                    <form id="addCountryForm" onsubmit="handleAddCountry(event)">
+                        <input type="hidden" id="editCountryId">
+                        <div class="form-group">
+                            <label>اسم الدولة (عربي)</label>
+                            <input type="text" id="countryNameAr" required>
+                        </div>
+                        <div class="form-group">
+                            <label>اسم الدولة (إنجليزي)</label>
+                            <input type="text" id="countryNameEn" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رمز الدولة (مثل: iq, sa, ae)</label>
+                            <input type="text" id="countryCode" required placeholder="iq" maxlength="2" style="text-transform:lowercase;">
+                        </div>
+                        <div class="form-group">
+                            <label>العملة (مثل: د.ع)</label>
+                            <input type="text" id="countryCurrency" required placeholder="د.ع">
+                        </div>
+                        <div class="form-group">
+                            <label>رمز العملة (مثل: IQD)</label>
+                            <input type="text" id="countryCurrencyCode" required placeholder="IQD" style="text-transform:uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="countryEnabled" checked> مفعّلة
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">إضافة الدولة</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal for Add/Edit Employee -->
+            <div id="addEmployeeModal" class="modal">
+                <div class="modal-content" style="max-width: 600px;">
+                    <span class="close" onclick="closeModal('addEmployeeModal')">&times;</span>
+                    <h3>إضافة موظف جديد</h3>
+                    <form id="addEmployeeForm" onsubmit="handleAddEmployee(event)">
+                        <input type="hidden" id="editEmployeeId">
+                        <div class="form-group">
+                            <label>الاسم</label>
+                            <input type="text" id="employeeName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" id="employeeEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>اسم المستخدم</label>
+                            <input type="text" id="employeeUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور</label>
+                            <input type="password" id="employeePassword" required>
+                            <small>سيتم إنشاء كلمة مرور للموظف</small>
+                        </div>
+                        <div class="form-group">
+                            <label>الهاتف</label>
+                            <input type="tel" id="employeePhone">
+                        </div>
+                        <div class="form-group">
+                            <label>الصلاحيات</label>
+                            <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                                <label><input type="checkbox" id="permManageAds" checked> إدارة الإعلانات</label>
+                                <label><input type="checkbox" id="permManageUsers" checked> إدارة المستخدمين</label>
+                                <label><input type="checkbox" id="permManageCategories"> إدارة الفئات</label>
+                                <label><input type="checkbox" id="permManageCountries"> إدارة الدول</label>
+                                <label><input type="checkbox" id="permManagePayments"> إدارة طرق الدفع</label>
+                                <label><input type="checkbox" id="permViewAnalytics" checked> عرض التحليلات</label>
+                                <label><input type="checkbox" id="permManageEmployees"> إدارة الموظفين</label>
+                                <label><input type="checkbox" id="permManageSettings"> إدارة الإعدادات</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="employeeEnabled" checked> مفعّل
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">إضافة الموظف</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal for View Employee Devices -->
+            <div id="viewEmployeeDevicesModal" class="modal">
+                <div class="modal-content" style="max-width: 800px;">
+                    <span class="close" onclick="closeModal('viewEmployeeDevicesModal')">&times;</span>
+                    <h3>الأجهزة المسجلة للموظف</h3>
+                    <div id="employeeDevicesList" class="admin-list">
+                        <!-- Devices will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal for Change User Password -->
+            <div id="changeUserPasswordModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('changeUserPasswordModal')">&times;</span>
+                    <h3>تغيير كلمة مرور المستخدم</h3>
+                    <form id="changeUserPasswordForm" onsubmit="handleChangeUserPassword(event)">
+                        <input type="hidden" id="changePasswordUserId">
+                        <div class="form-group">
+                            <label>اسم المستخدم: <span id="changePasswordUserName"></span></label>
+                        </div>
+                        <div class="form-group">
+                            <label>كلمة المرور الجديدة</label>
+                            <input type="password" id="changePasswordNewPassword" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label>تأكيد كلمة المرور</label>
+                            <input type="password" id="changePasswordConfirm" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn-primary">تغيير كلمة المرور</button>
+                    </form>
+                    <div id="changePasswordMessage" class="success-message" style="display:none; margin-top: 1rem;"></div>
+                    <div id="changePasswordError" class="error-message" style="display:none; margin-top: 1rem;"></div>
+                </div>
+            </div>
+
+            <!-- Modal for Add/Edit Verification Plan -->
+            <div id="addVerificationPlanModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('addVerificationPlanModal')">&times;</span>
+                    <h3>إضافة خطة توثيق جديدة</h3>
+                    <form id="addVerificationPlanForm" onsubmit="handleAddVerificationPlan(event)">
+                        <input type="hidden" id="editVerificationPlanId">
+                        <div class="form-group">
+                            <label>اسم الخطة</label>
+                            <input type="text" id="verificationPlanName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>معرف الخطة (إنجليزي - للكود)</label>
+                            <input type="text" id="verificationPlanId" required placeholder="basic" style="text-transform:lowercase;">
+                        </div>
+                        <div class="form-group">
+                            <label>السعر</label>
+                            <input type="number" id="verificationPlanPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الفترة</label>
+                            <select id="verificationPlanPeriod" required>
+                                <option value="month">شهر</option>
+                                <option value="3months">3 أشهر</option>
+                                <option value="6months">6 أشهر</option>
+                                <option value="year">سنة</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>المميزات (كل ميزة في سطر)</label>
+                            <textarea id="verificationPlanFeatures" rows="5" placeholder="شارة توثيق على الاسم&#10;أولوية بسيطة في الظهور&#10;دعم أساسي عبر البريد" required></textarea>
+                            <small>اكتب كل ميزة في سطر منفصل</small>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="verificationPlanEnabled" checked> مفعّلة
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">إضافة الخطة</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal for Add/Edit Promotion Plan -->
+            <div id="addPromotionPlanModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('addPromotionPlanModal')">&times;</span>
+                    <h3>إضافة خطة ترويج جديدة</h3>
+                    <form id="addPromotionPlanForm" onsubmit="handleAddPromotionPlan(event)">
+                        <input type="hidden" id="editPromotionPlanId">
+                        <div class="form-group">
+                            <label>اسم الخطة</label>
+                            <input type="text" id="promotionPlanName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>معرف الخطة (إنجليزي - للكود)</label>
+                            <input type="text" id="promotionPlanId" required placeholder="bronze" style="text-transform:lowercase;">
+                        </div>
+                        <div class="form-group">
+                            <label>عدد الأيام</label>
+                            <input type="number" id="promotionPlanDays" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>السعر</label>
+                            <input type="number" id="promotionPlanPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>المميزات (كل ميزة في سطر)</label>
+                            <textarea id="promotionPlanFeatures" rows="5" placeholder="ظهور أعلى النتائج&#10;شارة &quot;مُروّج&quot;" required></textarea>
+                            <small>اكتب كل ميزة في سطر منفصل</small>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="promotionPlanEnabled" checked> مفعّلة
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">إضافة الخطة</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal for Add/Edit Payment Method -->
+            <div id="addPaymentMethodModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal('addPaymentMethodModal')">&times;</span>
+                    <h3>إضافة طريقة دفع جديدة</h3>
+                    <form id="addPaymentMethodForm" onsubmit="handleAddPaymentMethod(event)">
+                        <input type="hidden" id="editPaymentMethodId">
+                        <div class="form-group">
+                            <label>اسم طريقة الدفع (عربي)</label>
+                            <input type="text" id="paymentMethodNameAr" required>
+                        </div>
+                        <div class="form-group">
+                            <label>اسم طريقة الدفع (إنجليزي)</label>
+                            <input type="text" id="paymentMethodNameEn" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رمز طريقة الدفع (مثل: visa, paypal)</label>
+                            <input type="text" id="paymentMethodCode" required placeholder="visa" style="text-transform:lowercase;" oninput="updatePaymentIconPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label>النوع</label>
+                            <select id="paymentMethodType" required>
+                                <option value="card">بطاقة (Card)</option>
+                                <option value="gateway">بوابة دفع (Gateway)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>رابط الأيقونة (URL) - اختياري</label>
+                            <input type="url" id="paymentMethodIconUrl" placeholder="https://example.com/icon.png أو اتركه فارغاً لاستخدام الأيقونة الافتراضية" oninput="updatePaymentIconPreview()" onchange="updatePaymentIconPreview()">
+                            <small>يمكنك إدخال رابط صورة أو استخدام الأيقونة الافتراضية تلقائياً بناءً على الرمز</small>
+                        </div>
+                        <div class="form-group">
+                            <label>معاينة الأيقونة</label>
+                            <div id="paymentMethodIconPreview" style="margin-top:8px; padding:10px; border:1px solid #ddd; border-radius:6px; background:#f9f9f9; min-height:40px; display:flex; align-items:center;">
+                                <span style="color:#999;">سيتم عرض الأيقونة هنا</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>معلومات استلام الأموال (رقم الحساب/المعرف/البريد)</label>
+                            <input type="text" id="paymentMethodAccount" placeholder="مثال: 00962780471734 أو account@example.com">
+                            <small>أدخل رقم الحساب، المعرف، البريد الإلكتروني أو أي معلومات للربط لاستلام الأموال</small>
+                        </div>
+                        <div class="form-group" id="apiKeysSection" style="display:none;">
+                            <h4 style="margin:15px 0 10px 0; color:#374151;">مفاتيح API (للبوابات الإلكترونية)</h4>
+                            <div class="form-group">
+                                <label>Public API Key (المفتاح العام)</label>
+                                <input type="text" id="paymentMethodPublicKey" placeholder="pk_live_... أو pk_test_...">
+                                <small>المفتاح العام من بوابة الدفع</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Secret API Key (المفتاح السري)</label>
+                                <input type="password" id="paymentMethodSecretKey" placeholder="sk_live_... أو sk_test_...">
+                                <small>المفتاح السري من بوابة الدفع (سيتم تشفيره)</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Webhook Secret (اختياري)</label>
+                                <input type="password" id="paymentMethodWebhookSecret" placeholder="whsec_...">
+                                <small>مفتاح Webhook للتحقق من الإشعارات</small>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="paymentMethodTestMode"> وضع الاختبار (Test Mode)
+                                </label>
+                                <small>استخدم مفاتيح الاختبار بدلاً من مفاتيح الإنتاج</small>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="paymentMethodEnabled" checked> مفعّلة
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="paymentMethodShowInPromotion" checked> عرض في ترويج الإعلانات
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="paymentMethodShowInVerification" checked> عرض في توثيق المستخدمين
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary">إضافة طريقة الدفع</button>
+                    </form>
+                </div>
+            </div>
+
+    <script src="payment-icons.js"></script>
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script src="analytics.js"></script>
+    <script src="admin.js"></script>
+    <script src="admin-stories.js"></script>
+    <script>
+        // Check if user is admin or employee with permissions
+        if (!isAdmin()) {
+            alert('ليس لديك صلاحية للوصول إلى لوحة التحكم');
+            window.location.href = 'index.html';
+        }
+        loadAdminDashboard();
+        // Ensure settings visuals are applied in admin too
+        updateSiteName();
+        updateSiteColor();
+        if (typeof updateSiteTextColor === 'function') { updateSiteTextColor(); }
+        if (typeof applyCustomFonts === 'function') { applyCustomFonts(); }
+        if (typeof applySiteBackground === 'function') { applySiteBackground(); }
+        
+        // Listen for storage updates (when new ad is added)
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'classified_ads' || e.key === 'site_update_notification') {
+                // Reload admin dashboard when ads are updated
+                if (typeof loadAdminDashboard === 'function') {
+                    loadAdminDashboard();
+                }
+            }
+        });
+        
+        // Listen for BroadcastChannel updates
+        if (typeof BroadcastChannel !== 'undefined') {
+            const channel = new BroadcastChannel('site_updates');
+            channel.addEventListener('message', function(event) {
+                if (event.data && event.data.type === 'ads') {
+                    // Reload admin dashboard when ads are updated
+                    if (typeof loadAdminDashboard === 'function') {
+                        loadAdminDashboard();
+                    }
+                }
+            });
+        }
+        
+        // Periodic refresh check (every 2 seconds)
+        setInterval(function() {
+            const lastUpdate = localStorage.getItem('last_ads_update');
+            if (lastUpdate) {
+                const lastUpdateTime = parseInt(lastUpdate);
+                const now = Date.now();
+                // If update was recent (within last 5 seconds), reload
+                if (now - lastUpdateTime < 5000) {
+                    if (typeof loadAdminDashboard === 'function') {
+                        loadAdminDashboard();
+                    }
+                    localStorage.removeItem('last_ads_update');
+                }
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
+

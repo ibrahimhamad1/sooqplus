@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تم شحن الرصيد - السوق بلس</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .success-container {
+            max-width: 500px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .success-message {
+            font-size: 1.25rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">✅</div>
+        <div class="success-message">تم شحن الرصيد بنجاح!</div>
+        <p>سيتم توجيهك إلى لوحة التحكم...</p>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            window.location.href = 'user-dashboard.html';
+        }, 2000);
+    </script>
+</body>
+</html>
+

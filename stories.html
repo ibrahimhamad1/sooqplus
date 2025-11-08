@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الستوري - السوق بلس</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .stories-container {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            overflow-x: auto;
+            background: #f5f5f5;
+            min-height: 200px;
+        }
+        .story-item {
+            min-width: 120px;
+            max-width: 120px;
+            cursor: pointer;
+            position: relative;
+        }
+        .story-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #ff6b35;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .story-username {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #333;
+            font-weight: 600;
+        }
+        .story-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff6b35;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .story-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            display: none;
+        }
+        .story-viewer.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .story-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        .story-content img,
+        .story-content video {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 12px;
+        }
+        .story-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .story-nav.prev {
+            right: 20px;
+        }
+        .story-nav.next {
+            left: 20px;
+        }
+        .story-close {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            z-index: 10001;
+        }
+        .story-info {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .story-link-btn {
+            background: #ff6b35;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .add-story-btn {
+            min-width: 120px;
+            max-width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px dashed #ccc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: white;
+            transition: all 0.3s;
+        }
+        .add-story-btn:hover {
+            border-color: #ff6b35;
+            background: #fff5f0;
+        }
+        .add-story-btn .icon {
+            font-size: 32px;
+            color: #999;
+        }
+        .add-story-btn .text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>
+                    <span class="site-name-text">السوق بلس</span>
+                </h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">الرئيسية</a>
+                <a href="stories.html" class="active">الستوري</a>
+                <a href="post-ad.html" id="postAdLink">أضف إعلان</a>
+                <a href="login.html" id="loginLink">تسجيل الدخول</a>
+                <a href="#" id="logoutLink" style="display:none;" onclick="logout(event); return false;">تسجيل الخروج</a>
+                <a href="user-dashboard.html" id="userDashboardLink" style="display:none;">لوحتي</a>
+                <a href="admin.html" id="adminLink" style="display:none;">لوحة التحكم</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="stories-section" style="padding: 2rem 0;">
+        <div class="container">
+            <h2 style="margin-bottom: 1.5rem; text-align: center;">الستوري</h2>
+            <div class="stories-container" id="storiesContainer">
+                <!-- Stories will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Story Viewer -->
+    <div class="story-viewer" id="storyViewer">
+        <button class="story-close" onclick="closeStoryViewer()">×</button>
+        <button class="story-nav prev" onclick="prevStory()">‹</button>
+        <div class="story-content" id="storyContent"></div>
+        <button class="story-nav next" onclick="nextStory()">›</button>
+        <div class="story-info" id="storyInfo"></div>
+    </div>
+
+    <!-- Add Story Modal -->
+    <div id="addStoryModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addStoryModal')">&times;</span>
+            <h3>إضافة ستوري</h3>
+            <form id="addStoryForm" onsubmit="handleAddStory(event)">
+                <div class="form-group">
+                    <label>نوع الستوري</label>
+                    <select id="storyType" onchange="handleStoryTypeChange()" required>
+                        <option value="image">صورة</option>
+                        <option value="video">فيديو</option>
+                    </select>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-group" style="margin: 1.5rem 0;">
+                    <label style="display: block; margin-bottom: 0.75rem; font-weight: 600; color: #333;">اختر طريقة الإضافة</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <button type="button" class="btn-primary" onclick="openCamera()" style="padding: 1rem; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid #ff6b35;">
+                            <span style="font-size: 1.5rem;">📷</span>
+                            <span>التقاط من الكاميرا</span>
+                        </button>
+                        <button type="button" class="btn-primary" onclick="openGallery()" style="padding: 1rem; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; background: #4CAF50; border: 2px solid #4CAF50;">
+                            <span style="font-size: 1.5rem;">🖼️</span>
+                            <span>اختيار من الاستوديو</span>
+                        </button>
+                    </div>
+                    <div style="margin-top: 0.75rem; padding: 0.75rem; background: #f0f9ff; border-radius: 8px; font-size: 0.9rem; color: #0369a1;">
+                        <strong>💡 نصيحة:</strong> اختر "التقاط من الكاميرا" لتصوير مباشر، أو "اختيار من الاستوديو" لاختيار صورة/فيديو موجود
+                    </div>
+                </div>
+                
+                <!-- Hidden file inputs -->
+                <input type="file" id="storyImageFile" accept="image/*" capture="environment" style="display:none;" onchange="previewStoryImage(event)">
+                <input type="file" id="storyVideoFile" accept="video/*" capture="environment" style="display:none;" onchange="previewStoryVideo(event)">
+                
+                <div class="form-group" id="storyImageGroup" style="display:none;">
+                    <label style="font-weight: 600; color: #333; margin-bottom: 0.5rem; display: block;">📷 صورة الستوري</label>
+                    <div id="storyImagePreview" style="margin-top: 10px;"></div>
+                </div>
+                <div class="form-group" id="storyVideoGroup" style="display:none;">
+                    <label style="font-weight: 600; color: #333; margin-bottom: 0.5rem; display: block;">🎥 فيديو الستوري</label>
+                    <div id="storyVideoPreview" style="margin-top: 10px;"></div>
+                </div>
+                
+                <!-- Camera Preview -->
+                <div id="cameraPreview" style="display:none; margin: 1.5rem 0; padding: 1rem; background: #f9fafb; border-radius: 12px; border: 2px solid #e5e7eb;">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <h4 style="margin: 0; color: #333;">📷 الكاميرا</h4>
+                        <p style="margin: 0.5rem 0 0 0; color: #6b7280; font-size: 0.9rem;">استخدم الكاميرا لالتقاط صورة أو تسجيل فيديو</p>
+                    </div>
+                    <video id="cameraVideo" autoplay playsinline style="width: 100%; max-width: 500px; border-radius: 8px; background: #000; display: block; margin: 0 auto;"></video>
+                    <canvas id="cameraCanvas" style="display:none;"></canvas>
+                    <div style="display: flex; gap: 10px; margin-top: 15px; justify-content: center;">
+                        <button type="button" class="btn-primary" id="captureBtn" onclick="capturePhoto()" style="flex: 1; max-width: 200px; padding: 0.75rem; font-size: 1rem;">
+                            📸 التقاط
+                        </button>
+                        <button type="button" class="btn-primary" id="recordVideoBtn" onclick="startVideoRecording()" style="flex: 1; max-width: 200px; padding: 0.75rem; font-size: 1rem; display:none;">
+                            🎥 بدء التسجيل
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="stopCamera()" style="flex: 1; max-width: 200px; padding: 0.75rem; font-size: 1rem;">
+                            ✕ إلغاء
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>النص (اختياري)</label>
+                    <textarea id="storyCaption" rows="3" placeholder="أضف نص للستوري..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>رابط (اختياري)</label>
+                    <input type="url" id="storyLink" placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label>نص الرابط</label>
+                    <input type="text" id="storyLinkText" placeholder="عرض التفاصيل" value="عرض التفاصيل">
+                </div>
+                <div class="form-group">
+                    <label>ربط بإعلان (اختياري)</label>
+                    <select id="storyAdId">
+                        <option value="">لا يوجد</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">إضافة الستوري</button>
+            </form>
+            <div id="storyMessage" class="success-message" style="display:none;"></div>
+            <div id="storyError" class="error-message" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let currentStories = [];
+        let currentStoryIndex = 0;
+        let currentUserStories = [];
+
+        // Load stories
+        async function loadStories() {
+            try {
+                const response = await fetch('/api/stories');
+                const data = await response.json();
+                currentStories = data.stories || [];
+                displayStories();
+            } catch (error) {
+                console.error('Error loading stories:', error);
+            }
+        }
+
+        // Display stories
+        function displayStories() {
+            const container = document.getElementById('storiesContainer');
+            container.innerHTML = '';
+
+            // Group stories by user
+            const storiesByUser = {};
+            currentStories.forEach(story => {
+                const userId = story.user._id || story.user;
+                if (!storiesByUser[userId]) {
+                    storiesByUser[userId] = {
+                        user: story.user,
+                        stories: []
+                    };
+                }
+                storiesByUser[userId].stories.push(story);
+            });
+
+            // Add story button (if logged in)
+            const token = localStorage.getItem('token');
+            if (token) {
+                const addBtn = document.createElement('div');
+                addBtn.className = 'add-story-btn';
+                addBtn.onclick = () => openAddStoryModal();
+                addBtn.innerHTML = `
+                    <div class="icon">+</div>
+                    <div class="text">أضف ستوري</div>
+                `;
+                container.appendChild(addBtn);
+            }
+
+            // Display user stories
+            Object.values(storiesByUser).forEach(userStories => {
+                const storyItem = document.createElement('div');
+                storyItem.className = 'story-item';
+                storyItem.onclick = () => openStoryViewer(userStories.stories, 0);
+                
+                const avatar = document.createElement('img');
+                avatar.className = 'story-avatar';
+                avatar.src = userStories.user.avatar || 'https://via.placeholder.com/120';
+                avatar.alt = userStories.user.username;
+                
+                const username = document.createElement('div');
+                username.className = 'story-username';
+                username.textContent = userStories.user.username || userStories.user.fullName;
+                
+                storyItem.appendChild(avatar);
+                storyItem.appendChild(username);
+                
+                if (userStories.user.isVerified) {
+                    const badge = document.createElement('div');
+                    badge.className = 'story-badge';
+                    badge.textContent = '✓';
+                    storyItem.appendChild(badge);
+                }
+                
+                container.appendChild(storyItem);
+            });
+        }
+
+        // Open story viewer
+        function openStoryViewer(stories, index = 0) {
+            currentUserStories = stories;
+            currentStoryIndex = index;
+            displayCurrentStory();
+            document.getElementById('storyViewer').classList.add('active');
+        }
+
+        // Display current story
+        function displayCurrentStory() {
+            if (currentUserStories.length === 0) return;
+            
+            const story = currentUserStories[currentStoryIndex];
+            const content = document.getElementById('storyContent');
+            const info = document.getElementById('storyInfo');
+            
+            content.innerHTML = '';
+            if (story.type === 'image') {
+                const img = document.createElement('img');
+                img.src = story.media;
+                img.alt = story.caption;
+                content.appendChild(img);
+            } else {
+                const video = document.createElement('video');
+                video.src = story.media;
+                video.controls = true;
+                video.autoplay = true;
+                content.appendChild(video);
+            }
+            
+            info.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <img src="${story.user.avatar || 'https://via.placeholder.com/40'}" 
+                         style="width: 40px; height: 40px; border-radius: 50%;" 
+                         alt="${story.user.username}">
+                    <div>
+                        <div style="font-weight: bold;">${story.user.username || story.user.fullName}</div>
+                        <div style="font-size: 0.85rem; opacity: 0.8;">${new Date(story.createdAt).toLocaleDateString('ar')}</div>
+                    </div>
+                </div>
+                ${story.caption ? `<p>${story.caption}</p>` : ''}
+                ${story.link ? `<a href="${story.link}" class="story-link-btn" target="_blank">${story.linkText}</a>` : ''}
+            `;
+            
+            // Track view
+            if (localStorage.getItem('token')) {
+                fetch(`/api/stories/${story._id}/view`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+            }
+        }
+
+        // Navigate stories
+        function nextStory() {
+            if (currentStoryIndex < currentUserStories.length - 1) {
+                currentStoryIndex++;
+                displayCurrentStory();
+            } else {
+                closeStoryViewer();
+            }
+        }
+
+        function prevStory() {
+            if (currentStoryIndex > 0) {
+                currentStoryIndex--;
+                displayCurrentStory();
+            }
+        }
+
+        function closeStoryViewer() {
+            document.getElementById('storyViewer').classList.remove('active');
+        }
+
+        // Add story modal
+        function openAddStoryModal() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            // Reset form
+            document.getElementById('addStoryForm').reset();
+            document.getElementById('storyImagePreview').innerHTML = '';
+            document.getElementById('storyVideoPreview').innerHTML = '';
+            document.getElementById('cameraPreview').style.display = 'none';
+            document.getElementById('storyImageGroup').style.display = 'none';
+            document.getElementById('storyVideoGroup').style.display = 'none';
+            stopCamera();
+            
+            // Reset to image type
+            document.getElementById('storyType').value = 'image';
+            handleStoryTypeChange();
+            
+            document.getElementById('addStoryModal').style.display = 'block';
+            loadUserAds();
+        }
+
+        function handleStoryTypeChange() {
+            const type = document.getElementById('storyType').value;
+            document.getElementById('storyImageGroup').style.display = type === 'image' ? 'block' : 'none';
+            document.getElementById('storyVideoGroup').style.display = type === 'video' ? 'block' : 'none';
+            
+            // Update camera buttons
+            const captureBtn = document.getElementById('captureBtn');
+            const recordBtn = document.getElementById('recordVideoBtn');
+            if (type === 'image') {
+                if (captureBtn) captureBtn.style.display = 'block';
+                if (recordBtn) recordBtn.style.display = 'none';
+            } else {
+                if (captureBtn) captureBtn.style.display = 'none';
+                if (recordBtn) recordBtn.style.display = 'block';
+            }
+            
+            // Stop camera if active
+            if (cameraStream) {
+                stopCamera();
+            }
+        }
+
+        let cameraStream = null;
+        let currentMediaType = 'image';
+
+        // Open Camera
+        function openCamera() {
+            currentMediaType = document.getElementById('storyType').value;
+            const video = document.getElementById('cameraVideo');
+            const preview = document.getElementById('cameraPreview');
+            
+            // Hide file inputs and previews
+            document.getElementById('storyImageGroup').style.display = 'none';
+            document.getElementById('storyVideoGroup').style.display = 'none';
+            document.getElementById('storyImagePreview').innerHTML = '';
+            document.getElementById('storyVideoPreview').innerHTML = '';
+            
+            // Show camera preview
+            preview.style.display = 'block';
+            
+            // Update buttons based on type
+            const captureBtn = document.getElementById('captureBtn');
+            const recordBtn = document.getElementById('recordVideoBtn');
+            if (currentMediaType === 'image') {
+                if (captureBtn) captureBtn.style.display = 'block';
+                if (recordBtn) recordBtn.style.display = 'none';
+            } else {
+                if (captureBtn) captureBtn.style.display = 'none';
+                if (recordBtn) {
+                    recordBtn.style.display = 'block';
+                    recordBtn.textContent = '🎥 بدء التسجيل';
+                    recordBtn.onclick = startVideoRecording;
+                }
+            }
+            
+            // Get user media
+            const constraints = {
+                video: {
+                    facingMode: 'environment', // Use back camera on mobile
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                },
+                audio: currentMediaType === 'video' // Audio only for video
+            };
+            
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('الكاميرا غير مدعومة في هذا المتصفح. يرجى استخدام اختيار من الاستوديو.');
+                return;
+            }
+            
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(stream => {
+                    cameraStream = stream;
+                    video.srcObject = stream;
+                    video.play();
+                })
+                .catch(error => {
+                    console.error('Camera error:', error);
+                    alert('لا يمكن الوصول إلى الكاميرا. يرجى التحقق من الصلاحيات أو استخدم اختيار من الاستوديو.');
+                    stopCamera();
+                });
+        }
+
+        // Stop camera
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('cameraVideo');
+            video.srcObject = null;
+            document.getElementById('cameraPreview').style.display = 'none';
+        }
+
+        // Capture photo from camera
+        function capturePhoto() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0);
+            
+            // Convert to blob
+            canvas.toBlob(blob => {
+                if (blob) {
+                    // Create file from blob
+                    const file = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' });
+                    
+                    // Create data URL for preview
+                    const dataUrl = canvas.toDataURL('image/jpeg');
+                    
+                    // Show preview
+                    document.getElementById('storyImagePreview').innerHTML = `
+                        <img src="${dataUrl}" style="max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 10px;">
+                    `;
+                    document.getElementById('storyImageGroup').style.display = 'block';
+                    
+                    // Store file for upload
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    document.getElementById('storyImageFile').files = dataTransfer.files;
+                    
+                    // Stop camera
+                    stopCamera();
+                }
+            }, 'image/jpeg', 0.9);
+        }
+
+        // Record video from camera
+        let mediaRecorder = null;
+        let recordedChunks = [];
+
+        function startVideoRecording() {
+            const video = document.getElementById('cameraVideo');
+            recordedChunks = [];
+            
+            try {
+                mediaRecorder = new MediaRecorder(cameraStream, {
+                    mimeType: 'video/webm;codecs=vp8'
+                });
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+                
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const file = new File([blob], 'camera-video.webm', { type: 'video/webm' });
+                    
+                    // Create preview
+                    const videoUrl = URL.createObjectURL(blob);
+                    document.getElementById('storyVideoPreview').innerHTML = `
+                        <video src="${videoUrl}" controls style="max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 10px;"></video>
+                    `;
+                    document.getElementById('storyVideoGroup').style.display = 'block';
+                    
+                    // Store file for upload
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    document.getElementById('storyVideoFile').files = dataTransfer.files;
+                    
+                    stopCamera();
+                };
+                
+                mediaRecorder.start();
+                
+                // Update button
+                const recordBtn = document.getElementById('recordVideoBtn');
+                if (recordBtn) {
+                    recordBtn.textContent = '⏹️ إيقاف التسجيل';
+                    recordBtn.onclick = stopVideoRecording;
+                }
+            } catch (error) {
+                console.error('Recording error:', error);
+                alert('لا يمكن بدء التسجيل. استخدم اختيار من الاستوديو بدلاً من ذلك.');
+            }
+        }
+
+        function stopVideoRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+        }
+
+        // Open gallery/studio
+        function openGallery() {
+            stopCamera();
+            // Hide camera preview
+            document.getElementById('cameraPreview').style.display = 'none';
+            
+            const type = document.getElementById('storyType').value;
+            if (type === 'image') {
+                // Clear previous selection
+                document.getElementById('storyImageFile').value = '';
+                document.getElementById('storyImageFile').click();
+            } else {
+                // Clear previous selection
+                document.getElementById('storyVideoFile').value = '';
+                document.getElementById('storyVideoFile').click();
+            }
+        }
+
+        function previewStoryImage(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Hide camera preview
+                document.getElementById('cameraPreview').style.display = 'none';
+                stopCamera();
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('storyImagePreview').innerHTML = `
+                        <div style="text-align: center;">
+                            <img src="${e.target.result}" style="max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 10px; border: 2px solid #e5e7eb;">
+                            <div style="margin-top: 10px;">
+                                <button type="button" class="btn-secondary" onclick="clearStoryImage()">إزالة الصورة</button>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('storyImageGroup').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewStoryVideo(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Hide camera preview
+                document.getElementById('cameraPreview').style.display = 'none';
+                stopCamera();
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('storyVideoPreview').innerHTML = `
+                        <div style="text-align: center;">
+                            <video src="${e.target.result}" controls style="max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 10px; border: 2px solid #e5e7eb;"></video>
+                            <div style="margin-top: 10px;">
+                                <button type="button" class="btn-secondary" onclick="clearStoryVideo()">إزالة الفيديو</button>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('storyVideoGroup').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearStoryImage() {
+            document.getElementById('storyImageFile').value = '';
+            document.getElementById('storyImagePreview').innerHTML = '';
+            document.getElementById('storyImageGroup').style.display = 'none';
+        }
+
+        function clearStoryVideo() {
+            document.getElementById('storyVideoFile').value = '';
+            document.getElementById('storyVideoPreview').innerHTML = '';
+            document.getElementById('storyVideoGroup').style.display = 'none';
+        }
+
+        async function loadUserAds() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+                
+                const response = await fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                const data = await response.json();
+                if (data.user) {
+                    const adsResponse = await fetch(`/api/users/${data.user.id}/ads`);
+                    const adsData = await adsResponse.json();
+                    const select = document.getElementById('storyAdId');
+                    select.innerHTML = '<option value="">لا يوجد</option>';
+                    adsData.ads.forEach(ad => {
+                        const option = document.createElement('option');
+                        option.value = ad._id || ad.id;
+                        option.textContent = ad.title;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading ads:', error);
+            }
+        }
+
+        async function handleAddStory(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('storyType').value;
+            const fileInput = type === 'image' ? document.getElementById('storyImageFile') : document.getElementById('storyVideoFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                document.getElementById('storyError').style.display = 'block';
+                document.getElementById('storyError').textContent = 'يرجى اختيار ملف';
+                return;
+            }
+
+            try {
+                // Upload file
+                const formData = new FormData();
+                formData.append(type === 'image' ? 'storyImage' : 'storyVideo', file);
+                
+                const token = localStorage.getItem('token');
+                const uploadResponse = await fetch(`/api/upload/story/${type === 'image' ? 'image' : 'video'}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: formData
+                });
+                
+                const uploadData = await uploadResponse.json();
+                
+                if (!uploadResponse.ok) {
+                    throw new Error(uploadData.error || 'خطأ في رفع الملف');
+                }
+
+                // Create story
+                const storyData = {
+                    type: type,
+                    media: uploadData.url,
+                    thumbnail: type === 'image' ? uploadData.url : '',
+                    caption: document.getElementById('storyCaption').value,
+                    link: document.getElementById('storyLink').value,
+                    linkText: document.getElementById('storyLinkText').value,
+                    adId: document.getElementById('storyAdId').value || null
+                };
+
+                const storyResponse = await fetch('/api/stories', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(storyData)
+                });
+
+                const storyResult = await storyResponse.json();
+
+                if (storyResponse.ok) {
+                    document.getElementById('storyMessage').style.display = 'block';
+                    document.getElementById('storyMessage').textContent = storyResult.message || 'تم إضافة الستوري بنجاح';
+                    document.getElementById('addStoryForm').reset();
+                    document.getElementById('storyImagePreview').innerHTML = '';
+                    document.getElementById('storyVideoPreview').innerHTML = '';
+                    
+                    setTimeout(() => {
+                        stopCamera();
+                        closeModal('addStoryModal');
+                        loadStories();
+                    }, 2000);
+                } else {
+                    throw new Error(storyResult.error || 'خطأ في إضافة الستوري');
+                }
+            } catch (error) {
+                document.getElementById('storyError').style.display = 'block';
+                document.getElementById('storyError').textContent = error.message || 'حدث خطأ';
+            }
+        }
+
+        // Initialize
+        checkAuthStatus();
+        loadStories();
+        
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('addStoryModal');
+            if (event.target == modal) {
+                stopCamera();
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Stop camera when modal closes
+        function closeModal(modalId) {
+            stopCamera();
+            document.getElementById(modalId).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+
